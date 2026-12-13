@@ -95,5 +95,7 @@ The notebook holds the following baseline verbatim. The date and cutoff are popu
 
 ## Implementation decisions and revisions
 
-The documented LangChain minimum is 1.4. The notebook uses the OpenAI Responses API for Luna function calling. DeepWiki's current documented name is ask_wiki_question, with ask_question accepted if returned by discovery. The code uses Tavily's vendor-documented query-parameter endpoint pending comparison with the lecturer's original document. Candidate tools are checked against live inventories and descriptions before binding. No trace-driven changes have been recorded.
+The documented LangChain minimum is 1.4. The notebook uses the OpenAI Responses API for Luna function calling. DeepWiki's current documented name is ask_wiki_question, with ask_question accepted if returned by discovery. The code uses Tavily's vendor-documented query-parameter endpoint as specified in the lecturer's original document. Candidate tools are checked against live inventories and descriptions before binding. No trace-driven changes have been recorded.
 
+
+The original lecturer document also asks for a measured whole-wiki comparison in LangSmith. The notebook includes an explicit experiment that uses the same task and model with focused and full-wiki evidence. The full-wiki tool remains outside the review agent’s tool set. Measurements are pending the Colab run.

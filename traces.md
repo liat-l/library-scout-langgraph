@@ -38,3 +38,12 @@ Identify a real problem in a baseline trace that cannot be established from the 
 
 Review the trace inputs, outputs, error details and metadata for sensitive material before sharing A, B and C. Verify each public link in a signed-out browser.
 
+
+## Whole-wiki token comparison
+
+Run the notebook's compare_wiki_context experiment. In the two matching private traces, verify that both retrievals actually produced relevant repository content. Compare input tokens, total tokens and recorded cost using the model spans. The experiment holds the repository, model and question constant. Record incomplete runs or unavailable cost explicitly.
+
+| Retrieval | Trace | Input tokens | Total tokens | Recorded cost |
+|---|---|---|---|---|
+| Focused question | Pending | Pending | Pending | Pending |
+| Whole wiki | Pending | Pending | Pending | Pending |
