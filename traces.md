@@ -1,49 +1,44 @@
-# LangSmith trace analysis
+# Library Scout | LangSmith analysis
+**Working draft** · Project `library-scout` · Baseline, 13 December 2026
 
-Project `library-scout`. Status **BLOCKED** pending authenticated Colab execution and LangSmith access. Run IDs will appear next to the actual conversation outputs. There are currently no recorded measurements or public links.
+The Colab validation retrieved all six run IDs. The dashboard aggregates multiple executions. Its $0.06 total and 78 Tavily searches cannot be attributed to any one review.
 
-## A. Full review
+## A. Full review of langchain-ai/langgraph
+**Test 1** · Public trace pending
 
-Find `Library Scout baseline 1` with metadata `thread_id=test-01-full-review`. Public link **BLOCKED**.
+The review called both DeepWiki and Tavily. It passed the checks for a first-line verdict, a sources section with links and a maximum of 200 words. The selected tools were DeepWiki’s `ask_wiki_question` and Tavily’s `tavily_search` and `tavily_extract`. The selection alone does not establish which Tavily operations ran.
 
-| Step | Tool or model | MCP server | Purpose and result | Duration | Overlap |
-|---|---|---|---|---|---|
-| Pending | Pending | Pending | Pending | Pending | Pending |
+**Pending trace evidence** — ordered calls, overlapping intervals, slowest individual operation and duration, root token count and cost.
 
-Expand child spans and record each model and tool step in start-time order. Compare the start and end times of sibling tool spans to establish overlap. Identify the slowest step and its duration. Record the root duration, total input and output tokens, total tokens and reported cost. Treat an unavailable LangSmith cost as unavailable. Any estimate using [official GPT-6 Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna) needs to be labelled separately from observed cost.
+## B. Follow-up about CrewAI
+**Test 1B** · Public trace pending
 
-## B. Follow-up
+The follow-up asked how “it” compares to CrewAI for a small development team. Tests 1 and 1B use `test-01-full-review`. The checkpoint test confirmed that the original user message naming langchain-ai/langgraph and the assistant’s completed answer remained in the history, with the previous message IDs preserved in order.
 
-Find `Library Scout baseline 1B`. Public link **BLOCKED**.
+The assistant constructs its first request from a dated system message followed by the checkpointed history and the new question. The shared identifier can be checked in the metadata field `thread_id` on each root run. The first model call’s Inputs show which earlier tool calls and results reached the model. The exact message sequence still requires trace verification.
 
-The configured thread ID is `test-01-full-review`. Inspect the actual metadata on both root runs to verify the shared identifier. Open the first model span on 1B and record its input in order, including which earlier user, assistant and tool messages are present. Identify the message that originally names the repository and how the checkpointed state carries it into the follow-up. Check the model's answer for correct reference resolution and any new evidence calls.
+## C. Inaccessible repository
+**Test 4** · Public trace pending
 
-## C. Private or nonexistent repository
+The request named `pita-labs-private-example/library-scout-missing-847291`. The final response reported that DeepWiki could not find the repository. It left open the possibility of a private or unindexed repository and withheld the adoption verdict. It did not infer a licence, release date or security status.
 
-Find `Library Scout baseline 4` with `thread_id=test-04-missing-repository`. Public link **BLOCKED**.
+The final response does not establish whether the tool returned a normal message describing a missing repository or raised an exception. The tool output, span status and next model action must be checked directly. The single failure on the overall dashboard cannot be assigned to this test.
 
-Record the tool name and server, its actual safe output or error, and its LangSmith status. Compare output and error fields to distinguish a normal tool result with an error-like message from a thrown execution exception. Record the next model action and whether the response withheld a verdict and acknowledged uncertainty about accessibility.
+## D. Prompt improvement
+**Proposed change awaiting trace inspection**
 
-## D. Trace-based prompt improvement
+The baseline says “Avoid redundant calls.” Inspect search arguments for overlapping queries that repeat a fact already established by an official source. If confirmed, add this instruction and repeat the same case on a fresh thread.
 
-Identify a real problem in a baseline trace that cannot be established from the final response alone. Record the run and relevant span, what happened, why it matters, the exact original prompt wording, the exact revised wording and the expected effect. Rerun the same input with the revision and independent checkpoint state. For a follow-up, replay the original first turn before comparing the follow-up spans. Compare model and tool steps and report the measured outcome.
+> Before another search, identify the specific unresolved fact. Reuse evidence already present in this conversation. Search again only for a missing, stale or conflicting fact, and target the query to that gap. Preserve the required licence, release and advisory checks.
 
-| Measurement | Baseline | Revised |
-|---|---|---|
-| Trace / span | Pending | Pending |
-| Tool calls | Pending | Pending |
-| Input / output / total tokens | Pending | Pending |
-| Root duration | Pending | Pending |
-| LangSmith cost | Pending | Pending |
+Record the observed calls and compare the revised run with the baseline before claiming an effect.
 
-Review the trace inputs, outputs, error details and metadata for sensitive material before sharing A, B and C. Verify each public link in a signed-out browser.
+## Separate experiment | Context size
+For `pallets/markupsafe`, both model calls used the same question and summary instruction. The DeepWiki evidence changed.
 
+| Evidence | Input tokens | Total tokens |
+|---|---:|---:|
+| ask_wiki_question | 358 | 483 |
+| read_wiki_contents | 107,955 | 108,113 |
 
-## Whole-wiki token comparison
-
-Run the notebook's compare_wiki_context experiment. In the two matching private traces, verify that both retrievals actually produced relevant repository content. Compare input tokens, total tokens and recorded cost using the model spans. The experiment holds the repository, model and question constant. Record incomplete runs or unavailable cost explicitly.
-
-| Retrieval | Trace | Input tokens | Total tokens | Recorded cost |
-|---|---|---|---|---|
-| Focused question | Pending | Pending | Pending | Pending |
-| Whole wiki | Pending | Pending | Pending | Pending |
+The focused call used 107,630 fewer total tokens (99.55%) in this experiment. This supports keeping full-wiki retrieval outside the agent’s tool set. It does not measure a change to the agent prompt.
